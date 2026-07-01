@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Java Learning Loading Hub & Masterclass</title>
+  
+  <!-- Font Integrations -->
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Icon Integration via custom CSS icons / inline SVGs to avoid dependency broken states -->
+  <style>
+    :root {
+      --bg-color: #0D1117;
+      --card-bg: #161B22;
+      --terminal-bg: #090D13;
+      --border-color: #30363D;
+      
+      --brand-primary: #F89820; /* Java Orange */
+      --brand-secondary: #539150; /* Success/Compile Green */
+      --accent-blue: #58A6FF;
+      --accent-purple: #BC8FDB;
+      --accent-red: #F85149;
+      
+      --text-main: #F0F6FC;
+      --text-muted: #8B949E;
+      --text-dark: #484F58;
+      --sidebar-width: 320px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-color);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-dark);
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Screen Transition Shell */
+    #loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: var(--bg-color);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.8s;
+      padding: 24px;
+    }
+
+    #loading-overlay.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* --- Animated Glowing Coffee Cup Mascot --- */
+    .coffee-mascot {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      margin-bottom: 24px;
+    }
+
+    .cup-graphic {
+      font-size: 5rem;
+      line-height: 1;
+      filter: drop-shadow(0 0 16px rgba(248, 152, 32, 0.5));
+      animation: gentle-bob 3s ease-in-out infinite;
+      z-index: 2;
+      user-select: none;
+    }
+
+    /* Coffee steam lines */
+    .steam-line-container {
+      position: absolute;
+      top: 0;
+      display: flex;
+      gap: 10px;
+      z-index: 1;
+    }
+
+    .steam-line {
+      width: 5px;
+      height: 25px;
+      background: linear-gradient(to top, rgba(248, 152, 32, 0.7), transparent);
+      border-radius: 3px;
+      animation: steam-rise-anim 2.5s infinite ease-in-out;
+      opacity: 0;
+    }
+
+    .steam-line:nth-child(1) { animation-delay: 0.1s; }
+    .steam-line:nth-child(2) { animation-delay: 0.6s; }
+    .steam-line:nth-child(3) { animation-delay: 1.1s; }
+
+    @keyframes steam-rise-anim {
+      0% { transform: translateY(30px) scaleY(0.4); opacity: 0; }
+      50% { opacity: 0.9; }
+      100% { transform: translateY(-35px) scaleY(1.6); opacity: 0; }
+    }
+
+    @keyframes gentle-bob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(3deg); }
+    }
+
+    .loader-title {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    .loader-title span {
+      color: var(--brand-primary);
+    }
+
+    .loader-subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 32px;
+      text-align: center;
+      max-width: 480px;
+      line-height: 1.5;
+    }
+
+    /* Micro Loading Bar & Status */
+    .loader-progress-wrap {
+      width: 100%;
+      max-width: 480px;
+      margin-bottom: 16px;
+    }
+
+    .loader-progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+      color: var(--text-muted);
+    }
+
+    .loader-bar {
+      width: 100%;
+      height: 8px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .loader-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--brand-primary), var(--brand-secondary));
+      transition: width 0.2s cubic-bezier(0.1, 0.8, 0.2, 1);
+    }
+
+    .loader-tips-carousel {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: left;
+      margin-bottom: 24px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .carousel-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--brand-primary);
+      margin-bottom: 6px;
+      display: inline-block;
+    }
+
+    .carousel-text {
+      color: var(--text-main);
+    }
+
+    .enter-btn-wrapper {
+      margin-top: 10px;
+    }
+
+    /* --- Core Workspace Application Dashboard --- */
+    .main-workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100vh;
+      display: none; /* Revealed once loader finishes or skipped */
+    }
+
+    /* Top Navigation / Status Header */
+    .workspace-header {
+      background-color: var(--card-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .header-logo-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-logo-cup {
+      font-size: 1.8rem;
+    }
+
+    .header-logo-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .header-logo-title span {
+      color: var(--brand-primary);
+    }
+
+    /* Gamified XP Metrics badge */
+    .xp-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(248, 152, 32, 0.1);
+      border: 1px solid rgba(248, 152, 32, 0.3);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85rem;
+    }
+
+    .xp-points {
+      color: var(--brand-primary);
+      font-weight: 700;
+    }
+
+    .badge-rank-text {
+      background-color: var(--brand-secondary);
+      color: #FFF;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    /* Workspace Content Layout Grid */
+    .workspace-body {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (max-width: 1024px) {
+      .workspace-body {
+        flex-direction: column;
+        overflow-y: auto;
+      }
+    }
+
+    /* SIDEBAR: Complete Topic Syllabus Index */
+    .syllabus-sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--card-bg);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 1024px) {
+      .syllabus-sidebar {
+        width: 100%;
+        max-height: 250px;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+      }
+    }
+
+    .sidebar-section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      padding: 16px 20px 8px 20px;
+      border-bottom: 1px solid rgba(48, 54, 61, 0.4);
+    }
+
+    .topic-list {
+      list-style: none;
+    }
+
+    .topic-item {
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(48, 54, 61, 0.3);
+      transition: background-color 0.2s ease, border-left 0.2s ease;
+      font-size: 0.88rem;
+      font-weight: 500;
+      border-left: 3px solid transparent;
+    }
+
+    .topic-item:hover {
+      background-color: rgba(248, 152, 32, 0.05);
+    }
+
+    .topic-item.active {
+      background-color: rgba(248, 152, 32, 0.1);
+      border-left-color: var(--brand-primary);
+      color: #FFF;
+    }
+
+    .topic-meta-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .difficulty-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .diff-beginner { background-color: var(--brand-secondary); }
+    .diff-intermediate { background-color: var(--brand-primary); }
+    .diff-advanced { background-color: var(--accent-red); }
+
+    .topic-status-check {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .topic-status-check.completed {
+      color: var(--brand-secondary);
+    }
+
+    /* CENTRAL WORKSPACE STAGE */
+    .workspace-stage {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      overflow: hidden;
+    }
+
+    @media (max-width: 1024px) {
+      .workspace-stage {
+        grid-template-columns: 1fr;
+        overflow: visible;
+      }
+    }
+
+    /* Left Central Side: Concept Study & IDE Code Simulator */
+    .concept-panel {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      border-right: 1px solid var(--border-color);
+    }
+
+    @media (max-width: 1024px) {
+      .concept-panel {
+        border-right: none;
+      }
+    }
+
+    .concept-header-area {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .concept-category-badge {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      background-color: rgba(88, 166, 255, 0.15);
+      color: var(--accent-blue);
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid rgba(88, 166, 255, 0.3);
+    }
+
+    .concept-main-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .concept-description-box {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    /* IDE Code Editor Layout */
+    .ide-container {
+      background-color: var(--terminal-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      margin-bottom: 16px;
+    }
+
+    .ide-header-tabs {
+      background-color: var(--card-bg);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .ide-window-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .ide-window-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .dot-close { background-color: var(--accent-red); }
+    .dot-minimize { background-color: var(--brand-primary); }
+    .dot-expand { background-color: var(--brand-secondary); }
+
+    .ide-filename {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .ide-action-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ide-btn {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-family: 'Fira Code', monospace;
+      transition: all 0.2s ease;
+    }
+
+    .ide-btn:hover {
+      border-color: var(--text-muted);
+      color: var(--text-main);
+    }
+
+    .ide-body {
+      display: flex;
+    }
+
+    .ide-gutter {
+      width: 45px;
+      background-color: #06090e;
+      padding: 16px 0;
+      text-align: right;
+      padding-right: 12px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.82rem;
+      color: var(--text-dark);
+      user-select: none;
+      border-right: 1px solid rgba(48, 54, 61, 0.3);
+    }
+
+    .ide-editor {
+      flex: 1;
+      padding: 16px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--text-main);
+      overflow-x: auto;
+      white-space: pre;
+      background-color: var(--terminal-bg);
+      outline: none;
+    }
+
+    /* Syntaxes */
+    .kw { color: var(--accent-purple); font-weight: 600; } /* Keyword */
+    .cm { color: var(--text-muted); font-style: italic; } /* Comment */
+    .st { color: #A5D6FF; } /* String */
+    .tp { color: #FF7B72; } /* Type */
+    .nm { color: var(--brand-primary); } /* Number */
+    .fn { color: var(--accent-blue); } /* Function/Method */
+
+    /* IDE Code Controller Footer */
+    .ide-action-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .action-btn {
+      background-color: #21262D;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      background-color: #30363D;
+      border-color: var(--text-muted);
+    }
+
+    .action-btn-primary {
+      background-color: var(--brand-primary);
+      color: #000;
+      border: none;
+    }
+
+    .action-btn-primary:hover:not(:disabled) {
+      background-color: #fca942;
+      box-shadow: 0 4px 12px rgba(248, 152, 32, 0.25);
+    }
+
+    /* RIGHT CENTRAL PANEL: JVM Compiler Terminal & Gamified Quiz */
+    .interactive-side-panel {
+      padding: 24px;
+      background-color: rgba(22, 27, 34, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      overflow-y: auto;
+    }
+
+    /* Gamified Mini Quiz Card */
+    .quiz-container {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .quiz-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .quiz-header-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--accent-blue);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .quiz-points-gain {
+      font-size: 0.75rem;
+      font-family: 'Fira Code', monospace;
+      color: var(--brand-secondary);
+      font-weight: 600;
+    }
+
+    .quiz-question-text {
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .quiz-options-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quiz-option-btn {
+      background-color: var(--terminal-bg);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 12px 16px;
+      border-radius: 8px;
+      text-align: left;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .quiz-option-btn:hover:not(:disabled) {
+      background-color: #1c212a;
+      border-color: var(--text-muted);
+    }
+
+    .quiz-option-btn.correct-state {
+      background-color: rgba(83, 145, 80, 0.2) !important;
+      border-color: var(--brand-secondary) !important;
+      color: #85EA81;
+    }
+
+    .quiz-option-btn.incorrect-state {
+      background-color: rgba(248, 81, 73, 0.15) !important;
+      border-color: var(--accent-red) !important;
+      color: #FF7B72;
+    }
+
+    .quiz-result-feedback {
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      display: none;
+    }
+
+    /* Live Simulated JVM Terminal Console */
+    .terminal-container {
+      background-color: var(--terminal-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex: 1;
+      min-height: 240px;
+      max-height: 400px;
+    }
+
+    .terminal-header {
+      background-color: var(--card-bg);
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .terminal-header-title {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .terminal-shell-status {
+      width: 8px;
+      height: 8px;
+      background-color: var(--brand-secondary);
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .terminal-body {
+      padding: 16px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.75rem;
+      color: #79C0FF;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      scroll-behavior: smooth;
+    }
+
+    .terminal-line {
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+
+    .terminal-line.sys-info { color: var(--accent-blue); }
+    .terminal-line.sys-success { color: var(--brand-secondary); }
+    .terminal-line.sys-warn { color: var(--brand-primary); }
+    .terminal-line.sys-err { color: var(--accent-red); }
+    .terminal-line.sys-input { color: var(--text-main); }
+    .terminal-line.sys-output { color: #A5D6FF; }
+
+    /* JVM Status Bar Widget inside Console Box */
+    .jvm-spec-metrics {
+      display: flex;
+      gap: 16px;
+      border-bottom: 1px solid rgba(48, 54, 61, 0.6);
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .metric-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Main bottom controls container */
+    .workspace-footer {
+      background-color: var(--card-bg);
+      border-top: 1px solid var(--border-color);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-progress-panel {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex: 1;
+      max-width: 600px;
+    }
+
+    .footer-progress-bar {
+      height: 6px;
+      background-color: var(--bg-color);
+      border-radius: 3px;
+      overflow: hidden;
+      flex: 1;
+      border: 1px solid var(--border-color);
+    }
+
+    .footer-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--brand-primary), var(--brand-secondary));
+      transition: width 0.3s ease;
+    }
+
+    .footer-progress-text {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--brand-primary);
+    }
+
+    .footer-controls {
+      display: flex;
+      gap: 12px;
+    }
+
+    /* Floating success confetti particles container */
+    .particle-holder {
+      position: absolute;
+      pointer-events: none;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 99;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background-color: var(--brand-primary);
+      opacity: 0.8;
+      border-radius: 50%;
+      animation: confetti-fall 2s ease-out forwards;
+    }
+
+    @keyframes confetti-fall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOADING OVERLAY / SPLASH MICRO-LEARNING SCREEN -->
+  <div id="loading-overlay" aria-live="polite">
+    <div class="coffee-mascot">
+      <div class="steam-line-container">
+        <div class="steam-line"></div>
+        <div class="steam-line"></div>
+        <div class="steam-line"></div>
+      </div>
+      <div class="cup-graphic">☕</div>
+    </div>
+
+    <h1 class="loader-title">Java<span>Learning</span></h1>
+    <p class="loader-subtitle" id="loaderStateText">Bootstrapping development sandbox environment and class compilers...</p>
+
+    <!-- Progress tracking context -->
+    <div class="loader-progress-wrap">
+      <div class="loader-progress-info">
+        <span id="loaderStageMsg">Initializing JVM Loader...</span>
+        <span id="loaderPercent">0%</span>
+      </div>
+      <div class="loader-bar">
+        <div class="loader-fill" id="loaderFillBar"></div>
+      </div>
+    </div>
+
+    <!-- Active dynamic tip display during load states -->
+    <div class="loader-tips-carousel">
+      <span class="carousel-tag">🔥 Pre-Load Java Tip</span>
+      <p class="carousel-text" id="carouselTipText">Java code is compiled into bytecode (.class files) which is executed by the Java Virtual Machine (JVM) making it cross-platform!</p>
+    </div>
+
+    <!-- Instant Bypass trigger -->
+    <div class="enter-btn-wrapper">
+      <button class="action-btn action-btn-primary" onclick="skipLoadingAndLaunch()">
+        Skip & Launch Playground ⚡
+      </button>
+    </div>
+  </div>
+
+
+  <!-- MAIN SYLLABUS LEARNING HUB APPLICATION -->
+  <div class="main-workspace" id="mainWorkspace">
+    
+    <!-- TOP UTILITIES HEADER -->
+    <header class="workspace-header">
+      <div class="header-logo-group">
+        <span class="header-logo-cup">☕</span>
+        <h1 class="header-logo-title">Java<span>Learning</span> Hub</h1>
+      </div>
+
+      <!-- Live Gamified Level & XP metrics bar -->
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <div class="xp-badge">
+          <span>🏆 Progress Rank:</span>
+          <span class="badge-rank-text" id="userRankTag">Novice</span>
+        </div>
+        <div class="xp-badge">
+          <span>⚡ XP:</span>
+          <span class="xp-points" id="xpCounter">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT FRAME -->
+    <div class="workspace-body">
+      
+      <!-- LEFT SIDEBAR: Comprehensive Java Syllabus Map -->
+      <aside class="syllabus-sidebar">
+        <h3 class="sidebar-section-title">01. Core Basics</h3>
+        <ul class="topic-list" id="basics-group"></ul>
+
+        <h3 class="sidebar-section-title">02. OOP Foundations</h3>
+        <ul class="topic-list" id="oop-group"></ul>
+
+        <h3 class="sidebar-section-title">03. Advanced mechanics</h3>
+        <ul class="topic-list" id="advanced-group"></ul>
+      </aside>
+
+      <!-- MIDDLE / RIGHT INTERACTIVE PLAYGROUND STAGE -->
+      <main class="workspace-stage">
+        
+        <!-- Interactive Concept Study & Simulated IDE -->
+        <section class="concept-panel">
+          <div class="concept-header-area">
+            <span class="concept-category-badge" id="conceptBadge">Syntax & Variables</span>
+            <div style="display: flex; gap: 6px; align-items: center; font-size: 0.8rem; color: var(--text-muted);">
+              Difficulty: <span id="difficultyText">Beginner</span>
+              <span class="difficulty-dot diff-beginner" id="difficultyDot"></span>
+            </div>
+          </div>
+
+          <h2 class="concept-main-title" id="conceptTitle">Loading...</h2>
+          <p class="concept-description-box" id="conceptExplanation">Loading topic content...</p>
+
+          <!-- Fully Highlighted Interactive IDE Terminal Block -->
+          <div class="ide-container">
+            <div class="ide-header-tabs">
+              <div class="ide-window-controls">
+                <span class="ide-window-dot dot-close"></span>
+                <span class="ide-window-dot dot-minimize"></span>
+                <span class="ide-window-dot dot-expand"></span>
+              </div>
+              <span class="ide-filename" id="ideFilename">Main.java</span>
+              <div class="ide-action-buttons">
+                <button class="ide-btn" onclick="copyCode()">Copy</button>
+                <button class="ide-btn" onclick="resetCode()">Reset</button>
+              </div>
+            </div>
+
+            <div class="ide-body">
+              <div class="ide-gutter">
+                1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10
+              </div>
+              <div class="ide-editor" id="ideEditor" contenteditable="true" spellcheck="false">
+                <!-- Code injected here programmatically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Executable Code controllers -->
+          <div class="ide-action-row">
+            <button class="action-btn" onclick="showTipDoc()">💡 Concept Tip Doc</button>
+            <button class="action-btn action-btn-primary" onclick="compileAndRunCode()">
+              Run & Compile Code ⚡
+            </button>
+          </div>
+        </section>
+
+        <!-- Dynamic Challenge Engine & Simulated JVM Logs -->
+        <section class="interactive-side-panel">
+          
+          <!-- Quick Interactive Concept Quiz Challenge -->
+          <div class="quiz-container">
+            <div class="quiz-title-row">
+              <span class="quiz-header-tag">⚡ Concept Challenge</span>
+              <span class="quiz-points-gain">+50 XP</span>
+            </div>
+            
+            <p class="quiz-question-text" id="quizQuestion">Loading dynamic educational prompt...</p>
+            
+            <div class="quiz-options-group" id="quizOptions">
+              <!-- Choices rendered here dynamically -->
+            </div>
+
+            <div class="quiz-result-feedback" id="quizFeedback"></div>
+          </div>
+
+          <!-- Real-Time Compiler Console log output simulator -->
+          <div class="terminal-container">
+            <div class="terminal-header">
+              <span class="terminal-header-title">
+                <span class="terminal-shell-status"></span>
+                SIMULATED JVM TERMINAL CONSOLE
+              </span>
+              <span style="font-size: 0.65rem; color: var(--text-dark); font-family: monospace;">JDK 21 LTS</span>
+            </div>
+
+            <div class="terminal-body" id="terminalConsole">
+              <!-- Simulated environment variables metrics bar -->
+              <div class="jvm-spec-metrics">
+                <div class="metric-item">🟢 Heap Usage: <span id="heapUsage">142MB</span> / 1024MB</div>
+                <div class="metric-item">🟠 Active Threads: <span id="threadCount">4</span></div>
+                <div class="metric-item">🔵 Garbage Collector: ZGC</div>
+              </div>
+
+              <div class="terminal-line sys-info">[INFO] Virtual Environment Context Ready. Click 'Run Code' to execute.</div>
+            </div>
+          </div>
+
+        </section>
+
+      </main>
+
+    </div>
+
+    <!-- MAIN SYLLABUS FOOTER CONTROL AND TRACKER -->
+    <footer class="workspace-footer">
+      <div class="footer-progress-panel">
+        <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);">Syllabus Mastery:</span>
+        <div class="footer-progress-bar">
+          <div class="footer-progress-fill" id="footerProgressFill"></div>
+        </div>
+        <span class="footer-progress-text" id="footerProgressPercent">0%</span>
+      </div>
+
+      <div class="footer-controls">
+        <button class="action-btn" id="footerPrevBtn" onclick="navigateTopic(-1)">← Back</button>
+        <button class="action-btn action-btn-primary" id="footerNextBtn" onclick="navigateTopic(1)">Next Topic →</button>
+      </div>
+    </footer>
+
+    <!-- Particle placeholder layer for confetti dynamic animations -->
+    <div class="particle-holder" id="particleContainer"></div>
+  </div>
+
+
+  <!-- CORE JAVASCRIPT LOGIC -->
+  <script>
+    // Comprehensive Comprehensive Course syllabus mapping - 12 critical core topics encompassing all programming paradigms
+    const javaMasterSyllabus = [
+      {
+        id: "T1",
+        category: "Syntax & Variables",
+        categoryGroup: "basics",
+        difficulty: "Beginner",
+        title: "Primitive Variables & Expressions",
+        explain: "Variables are named storage containers holding specific types of data. Java is strongly typed, meaning every variable must have a declared type. Primitives represent basic raw data types directly on the execution Stack (such as integer bytes, floating-point numbers, characters, and booleans).",
+        file: "VariablesDemo.java",
+        code: `<span class="kw">public class</span> <span class="tp">VariablesDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+        <span class="tp">int</span> programAge = <span class="nm">21</span>;
+        <span class="tp">double</span> jvmVersion = <span class="nm">21.0</span>;
+        <span class="tp">boolean</span> learningJava = <span class="kw">true</span>;
+        
+        <span class="fn">System.out.println</span>(<span class="st">"Course Age: "</span> + programAge);
+        <span class="fn">System.out.println</span>(<span class="st">"Running JDK: "</span> + jvmVersion);
+    }
+}`,
+        question: "Which of the following is NOT a primitive data type in Java?",
+        options: [
+          { text: "int", correct: false },
+          { text: "double", correct: false },
+          { text: "String", correct: true },
+          { text: "char", correct: false }
+        ],
+        runOutput: "[COMPILE SUCCESS]\njava VariablesDemo\n-------------------------\nCourse Age: 21\nRunning JDK: 21.0\nExecution complete."
+      },
+      {
+        id: "T2",
+        category: "Control Flow",
+        categoryGroup: "basics",
+        difficulty: "Beginner",
+        title: "Conditionals & Loop Constructs",
+        explain: "Control flow defines the path of execution. Java uses standard logic expressions such as if-else blocks, switches, for loops, while loops, and do-while loops to evaluate expressions dynamically and iterate sets of instructions.",
+        file: "ControlFlow.java",
+        code: `<span class="kw">public class</span> <span class="tp">ControlFlow</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+        <span class="kw">for</span> (<span class="tp">int</span> count = <span class="nm">1</span>; count &lt;= <span class="nm">3</span>; count++) {
+            <span class="kw">if</span> (count == <span class="nm">2</span>) {
+                <span class="fn">System.out.println</span>(<span class="st">"Iterating item: TWO"</span>);
+            } <span class="kw">else</span> {
+                <span class="fn">System.out.println</span>(<span class="st">"Iterating item: "</span> + count);
+            }
+        }
+    }
+}`,
+        question: "How many times does a do-while loop execute its block before checking the condition?",
+        options: [
+          { text: "Exactly zero times", correct: false },
+          { text: "At least once", correct: true },
+          { text: "It depends entirely on the dynamic JVM speed", correct: false },
+          { text: "It behaves exactly like a while loop with no difference", correct: false }
+        ],
+        runOutput: "[COMPILE SUCCESS]\njava ControlFlow\n-------------------------\nIterating item: 1\nIterating item: TWO\nIterating item: 3\nExecution complete."
+      },
+      {
+        id: "T3",
+        category: "OOP Foundations",
+        categoryGroup: "oop",
+        difficulty: "Beginner",
+        title: "Classes & Objects",
+        explain: "Classes are blueprinted specifications, whereas objects are individual dynamic instances of those classes built dynamically inside Heap memory space. Classes encapsulate states (fields) and behaviors (methods).",
+        file: "OopConcepts.java",
+        code: `<span class="kw">class</span> <span class="tp">Car</span> {
+    <span class="tp">String</span> brand;
+    <span class="tp">Car</span>(<span class="tp">String</span> b) { <span class="kw">this</span>.brand = b; }
+    <span class="tp">void</span> <span class="fn">drive</span>() { <span class="fn">System</span>.out.println(<span class="st">"Driving "</span> + brand); }
+}
+
+<span class="kw">public class</span> <span class="tp">OopConcepts</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+        <span class="tp">Car</span> myCar = <span class="kw">new</span> <span class="tp">Car</span>(<span class="st">"Java Racer"</span>);
+        myCar.<span class="fn">drive</span>();
+    }
+}`,
+        question: "Which constructor method initializes instance allocations on the Heap?",
+        options: [
+          { text: "The new keyword combined with the class name", correct: true },
+          { text: "The compile method inside the JDK", correct: false },
+          { text: "Class.forName() reflection loader exclusively", correct: false }
+        ],
+        runOutput: "[COMPILE SUCCESS]\njava OopConcepts\n-------------------------\nDriving Java Racer\nExecution complete."
+      },
+      {
+        id: "T4",
+        category: "OOP Foundations",
+        categoryGroup: "oop",
+        difficulty: "Intermediate",
+        title: "Inheritance & Polymorphism",
+        explain: "Inheritance enables one class to acquire properties and behaviors of another class ('extends' keyword). Polymorphism takes that further, enabling a single object to present multiple execution signatures, dynamically linking parent contracts with overridden child methods at runtime.",
+        file: "PolymorphismDemo.java",
+        code: `<span class="kw">class</span> <span class="tp">Developer</span> {
+    <span class="tp">void</span> <span class="fn">writeCode</span>() { <span class="fn">System</span>.out.println(<span class="st">"Writing logic"</span>); }
+}
+<span class="kw">class</span> <span class="tp">JavaExpert</span> <span class="kw">extends</span> <span class="tp">Developer</span> {
+    <span class="tp">@Override void</span> <span class="fn">writeCode</span>() { <span class="fn">System</span>.out.println(<span class="st">"Writing modern bytecode!"</span>); }
+}
+
+<span class="kw">public class</span> <span class="tp">PolymorphismDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+        <span class="tp">Developer</span> dev = <span class="kw">new</span> <span class="tp">JavaExpert</span>(); <span class="comment">// Polymorphism</span>
+        dev.<span class="fn">writeCode</span>();
+    }
+}`,
+        question: "Does polymorphism evaluate dynamic method overriding at compilation time or runtime?",
+        options: [
+          { text: "At dynamic runtime based on the actual target object instance", correct: true },
+          { text: "At strict static compile-time based on static pointer reference", correct: false },
+          { text: "Directly in package phase bytecode packing", correct: false }
+        ],
+        runOutput: "[COMPILE SUCCESS]\njava PolymorphismDemo\n-------------------------\nWriting modern bytecode!\nExecution complete."
+      },
+      {
+        id: "T5",
+        category: "OOP Foundations",
+        categoryGroup: "oop",
+        difficulty: "Intermediate",
+        title: "Encapsulation & Scope Modifiers",
+        explain: "Encapsulation protects class data integrity by marking variables as 'private' and exposing them via 'public' getters and setters. This isolates and shields object state manipulation from foreign classes.",
+        file: "SecureUser.java",
+        code: `<span class="kw">public class</span> <span class="tp">SecureUser</span> {
+    <span class="kw">private</span> <span class="tp">String</span> apiKey = <span class="st">"792F1X"</span>;
+    
+    <span class="kw">public</span> <span class="tp">String</span> <span class="fn">getApiKey</span>() {
+        <span class="kw">return</span> <span class="kw">this</span>.apiKey;
+    }
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+        <span class="tp">SecureUser</span> user = <span class="kw">new</span> <span class="tp">SecureUser</span>();
+        <span class="fn">System</span>.out.println(<span class="st">"User Key: "</span> + user.<span class="fn">getApiKey</span>());
+    }
+}`,
+        question: "Which modifier keyword locks scope completely to inside the defining class context?",
+        options: [
+          { text: "public", correct: false },
+          { text: "protected", correct: false },
+          { text: "private", correct: true },
+          { text: "default (no keyword package scope)", correct: false }
+        ],
+        runOutput: "[COMPILE SUCCESS]\njava SecureUser\n-------------------------\nUser Key: 792F1X\nExecution complete."
+      },
+      {
+        id: "T6",
+        category: "OOP Foundations",
+        categoryGroup: "oop",
+        difficulty: "Intermediate",
+        title: "Interfaces & Abstract Contracts",
+        explain: "Interfaces and abstract classes define design contracts. Abstract classes support partial instance structures and subclass hooks, whereas Interfaces describe behavior definitions ('implements') that standard classes must fulfill, supporting high architectural decoupling.",
+        file: "InterfaceDemo.java",
+        code: `<span class="kw">interface</span> <span class="tp">CompilerService</span> {
+    <span class="tp">void</span> <span class="fn">executeBuild</span>();
+}
+<span class="kw">class</span> <span class="tp">LocalCompiler</span> <span class="kw">implements</span> <span class="tp">CompilerService</span> {
+    <span class="kw">public void</span> <span class="fn">executeBuild</span>() { <span class="fn">System</span>.out.println(<span class="st">"Compiling targets"</span>); }
+}
+
+<span class="kw">public class</span> <span class="tp">InterfaceDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+        <span class="tp">CompilerService</span> srv = <span class="kw">new</span> <span class="tp">LocalCompiler</span>();
+        srv.<span class="fn">executeBuild</span>();
+    }
+}`,
+        question: "Can an interface declare and implement concrete logic block methods?",
+        options: [
+          { text: "No, interfaces can never hold implemented logic", correct: false },
+          { text: "Yes, using abstract constructor templates", correct: false },
+          { text: "Yes, by marking the interface method with the 'default' keyword", correct: true }
+        ],
+        runOutput: "[COMPILE SUCCESS]\njava InterfaceDemo\n-------------------------\nCompiling targets\nExecution complete."
+      },
+      {
+        id: "T7",
+        category: "Advanced Mechanics",
+        categoryGroup: "advanced",
+        difficulty: "Intermediate",
+        title: "The Collections Framework",
+        explain: "The Collections Framework acts as a unified library for working with groups of objects. Common constructs include Lists (ordered index dynamic arrays), Sets (which guarantee distinct item uniqueness), and Maps (which organize key-value lookups with efficient indexing).",
+        file: "CollectionMapDemo.java",
+        code: `<span class="kw">import</span> java.util.*;
+
+<span class="kw">public class</span> <span class="tp">CollectionMapDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+        <span class="tp">Map</span>&lt;<span class="tp">String</span>, <span class="tp">Integer</span>&gt; scores = <span class="kw">new</span> <span class="tp">HashMap</span>&lt;&gt;();
+        scores.<span class="fn">put</span>(<span class="st">"Java"</span>, <span class="nm">100</span>);
+        scores.<span class="fn">put</span>(<span class="st">"C++"</span>, <span class="nm">90</span>);
+        
+        <span class="fn">System</span>.out.println(<span class="st">"Java Score: "</span> + scores.<span class="fn">get</span>(<span class="st">"Java"</span>));
+    }
+}`,
+        question: "Which standard Java Map implementation makes NO guarantee on key iteration order?",
+        options: [
+          { text: "TreeMap", correct: false },
+          { text: "HashMap", correct: true },
+          { text: "LinkedHashMap", correct: false }
+        ],
+        runOutput: "[COMPILE SUCCESS]\njava CollectionMapDemo\n-------------------------\nJava Score: 100\nExecution complete."
+      },
+      {
+        id: "T8",
+        category: "Advanced Mechanics",
+        categoryGroup: "advanced",
+        difficulty: "Intermediate",
+        title: "Exception Safety & try-catch",
+        explain: "Exceptions represent disruptive occurrences arising during run times. Java requires explicitly handling checked exceptions using 'try-catch-finally' blocks, ensuring applications gracefully resolve unexpected runtime errors instead of terminating with a crash.",
+        file: "ExceptionDemo.java",
+        code: `<span class="kw">public class</span> <span class="tp">ExceptionDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+        <span class="kw">try</span> {
+            <span class="tp">int</span> divide = <span class="nm">10</span> / <span class="nm">0</span>;
+        } <span class="kw">catch</span> (<span class="tp">ArithmeticException</span> e) {
+            <span class="fn">System</span>.out.println(<span class="st">"Caught Arithmetic Problem!"</span>);
+        } <span class="kw">finally</span> {
+            <span class="fn">System</span>.out.println(<span class="st">"Finally block execution confirmed."</span>);
+        }
+    }
+}`,
+        question: "Under what condition does the 'finally' segment of a try-catch construct run?",
+        options: [
+          { text: "Only if no runtime exceptions are raised", correct: false },
+          { text: "Only if an exceptional crash occurs inside the try scope", correct: false },
+          { text: "Always, regardless of whether an exception is raised or caught", correct: true }
+        ],
+        runOutput: "[COMPILE SUCCESS]\njava ExceptionDemo\n-------------------------\nCaught Arithmetic Problem!\nFinally block execution confirmed.\nExecution complete."
+      },
+      {
+        id: "T9",
+        category: "Advanced Mechanics",
+        categoryGroup: "advanced",
+        difficulty: "Advanced",
+        title: "Generics & Parameterized Types",
+        explain: "Generics introduce type safety to classes and methods. By defining generic types (using angle brackets like `<T>`), you ensure compiler validation of values at compile time, eliminating manual down-casting and preventing runtime ClassCastExceptions.",
+        file: "GenericsDemo.java",
+        code: `<span class="kw">class</span> <span class="tp">Box</span>&lt;<span class="tp">T</span>&gt; {
+    <span class="kw">private</span> <span class="tp">T</span> item;
+    <span class="kw">public void</span> <span class="fn">pack</span>(<span class="tp">T</span> val) { <span class="kw">this</span>.item = val; }
+    <span class="kw">public</span> <span class="tp">T</span> <span class="fn">unpack</span>() { <span class="kw">return</span> <span class="kw">this</span>.item; }
+}
+
+<span class="kw">public class</span> <span class="tp">GenericsDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+        <span class="tp">Box</span>&lt;<span class="tp">String</span>&gt; box = <span class="kw">new</span> <span class="tp">Box</span>&lt;&gt;();
+        box.<span class="fn">pack</span>(<span class="st">"Java Certificate"</span>);
+        <span class="fn">System</span>.out.println(box.<span class="fn">unpack</span>());
+    }
+}`,
+        question: "What is Type Erasure in Java Generics?",
+        options: [
+          { text: "The compiler removes generic parameter constraints during compile-time to maintain backwards compatibility", correct: true },
+          { text: "When the JVM physically wipes variables completely from Heap allocations", correct: false },
+          { text: "An error thrown whenever developers input incorrect variable typings", correct: false }
+        ],
+        runOutput: "[COMPILE SUCCESS]\njava GenericsDemo\n-------------------------\nJava Certificate\nExecution complete."
+      },
+      {
+        id: "T10",
+        category: "Advanced Mechanics",
+        categoryGroup: "advanced",
+        difficulty: "Advanced",
+        title: "Lambdas & Functional Interfaces",
+        explain: "Lambdas provide a concise way to represent anonymous single-method interfaces. By passing behavioral functions as parameters, you can write highly expressive, clean code without the boilerplate of nested anonymous inner classes.",
+        file: "LambdaDemo.java",
+        code: `<span class="kw">interface</span> <span class="tp">MathOperation</span> {
+    <span class="tp">int</span> <span class="fn">operate</span>(<span class="tp">int</span> a, <span class="tp">int</span> b);
+}
+
+<span class="kw">public class</span> <span class="tp">LambdaDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+        <span class="tp">MathOperation</span> add = (x, y) -&gt; x + y;
+        <span class="fn">System</span>.out.println(<span class="st">"Sum Output: "</span> + add.<span class="fn">operate</span>(<span class="nm">12</span>, <span class="nm">8</span>));
+    }
+}`,
+        question: "What is the primary requirement for an interface to be compatible with a lambda expression?",
+        options: [
+          { text: "It must be marked with the final keyword modifier", correct: false },
+          { text: "It must declare exactly one abstract method", correct: true },
+          { text: "It cannot specify any return type signatures", correct: false }
+        ],
+        runOutput: "[COMPILE SUCCESS]\njava LambdaDemo\n-------------------------\nSum Output: 20\nExecution complete."
+      },
+      {
+        id: "T11",
+        category: "Advanced Mechanics",
+        categoryGroup: "advanced",
+        difficulty: "Advanced",
+        title: "Streams API Pipelines",
+        explain: "The Streams API supports declarative processing of data sequences. It allows you to build lazy execution pipelines (chaining filters, maps, and reductions) to manipulate collections cleanly and efficiently, supporting optional parallelization.",
+        file: "StreamsPipeline.java",
+        code: `<span class="kw">import</span> java.util.*;
+
+<span class="kw">public class</span> <span class="tp">StreamsPipeline</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+        <span class="tp">List</span>&lt;<span class="tp">String</span>&gt; paths = <span class="tp">Arrays</span>.<span class="fn">asList</span>(<span class="st">"Main"</span>, <span class="st">"Util"</span>, <span class="st">"Model"</span>, <span class="st">"Controller"</span>);
+        paths.<span class="fn">stream</span>()
+             .<span class="fn">filter</span>(p -&gt; p.<span class="fn">length</span>() &lt; <span class="nm">5</span>)
+             .<span class="fn">forEach</span>(<span class="fn">System</span>.out::println);
+    }
+}`,
+        question: "Which of the following in a Streams pipeline acts as a terminal terminating operation?",
+        options: [
+          { text: "filter()", correct: false },
+          { text: "map()", correct: false },
+          { text: "forEach()", correct: true },
+          { text: "sorted()", correct: false }
+        ],
+        runOutput: "[COMPILE SUCCESS]\njava StreamsPipeline\n-------------------------\nMain\nUtil\nExecution complete."
+      },
+      {
+        id: "T12",
+        category: "Advanced Mechanics",
+        categoryGroup: "advanced",
+        difficulty: "Advanced",
+        title: "Concurrency & Multithreading",
+        explain: "Concurrency is the execution of multiple execution paths simultaneously. Java provides the Thread class, the Runnable interface, and ExecutorServices to manage concurrent tasks, along with thread-safety mechanisms like 'volatile' and 'synchronized'.",
+        file: "MultiThreadDemo.java",
+        code: `<span class="kw">public class</span> <span class="tp">MultiThreadDemo</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(<span class="tp">String</span>[] args) {
+        <span class="tp">Thread</span> task = <span class="kw">new</span> <span class="tp">Thread</span>(() -&gt; {
+            <span class="fn">System</span>.out.println(<span class="st">"Thread running: "</span> + <span class="tp">Thread</span>.<span class="fn">currentThread</span>().<span class="fn">getName</span>());
+        });
+        task.<span class="fn">start</span>();
+    }
+}`,
+        question: "Which keyword guarantees direct memory access reading and visibility of variables across concurrent threads?",
+        options: [
+          { text: "transient", correct: false },
+          { text: "volatile", correct: true },
+          { text: "synchronized", correct: false },
+          { text: "final", correct: false }
+        ],
+        runOutput: "[COMPILE SUCCESS]\njava MultiThreadDemo\n-------------------------\nThread running: Thread-0\nExecution complete."
+      }
+    ];
+
+    // Carousel tip structures during loading state
+    const loadingTips = [
+      { tag: "Core Syntax", text: "Every standalone application must declare a public static void main(String[] args) method entry point." },
+      { tag: "Memory efficiency", text: "Java stores Literal strings in a specialized 'String Pool'. Reusing identical string literals points to the same memory reference!" },
+      { tag: "Optimization", text: "Garbage collection tracks Heap references. System.gc() suggests reclamation but does not guarantee the JVM sweeps memory instantly." },
+      { tag: "Type Safety", text: "Generics prevent ClassCastExceptions at runtime by enforcing compile-time type verification." }
+    ];
+
+    // Environment Variables
+    let currentTopicIndex = 0;
+    let loadingProgress = 0;
+    let loadingInterval = null;
+    let userXp = 0;
+    let answeredTopics = new Set();
+
+    // Loader DOM Elements
+    const loadingOverlay = document.getElementById('loading-overlay');
+    const loaderStateText = document.getElementById('loaderStateText');
+    const loaderStageMsg = document.getElementById('loaderStageMsg');
+    const loaderPercent = document.getElementById('loaderPercent');
+    const loaderFillBar = document.getElementById('loaderFillBar');
+    const carouselTipText = document.getElementById('carouselTipText');
+
+    // App Workspace DOM Elements
+    const mainWorkspace = document.getElementById('mainWorkspace');
+    const basicsGroup = document.getElementById('basics-group');
+    const oopGroup = document.getElementById('oop-group');
+    const advancedGroup = document.getElementById('advanced-group');
+    
+    const conceptBadge = document.getElementById('conceptBadge');
+    const difficultyText = document.getElementById('difficultyText');
+    const difficultyDot = document.getElementById('difficultyDot');
+    const conceptTitle = document.getElementById('conceptTitle');
+    const conceptExplanation = document.getElementById('conceptExplanation');
+    const ideFilename = document.getElementById('ideFilename');
+    const ideEditor = document.getElementById('ideEditor');
+    
+    const quizQuestion = document.getElementById('quizQuestion');
+    const quizOptions = document.getElementById('quizOptions');
+    const quizFeedback = document.getElementById('quizFeedback');
+    
+    const terminalConsole = document.getElementById('terminalConsole');
+    const heapUsage = document.getElementById('heapUsage');
+    const threadCount = document.getElementById('threadCount');
+    
+    const footerProgressFill = document.getElementById('footerProgressFill');
+    const footerProgressPercent = document.getElementById('footerProgressPercent');
+    const xpCounter = document.getElementById('xpCounter');
+    const userRankTag = document.getElementById('userRankTag');
+    const particleContainer = document.getElementById('particleContainer');
+
+    // Simulate standard pre-compile system logs
+    const bootLogs = [
+      "Instantiating Java Virtual Machine context variables...",
+      "Resolving standard compiler pathways...",
+      "Validating class loader files...",
+      "Binding dynamic compiler syntax modules...",
+      "Synthesizing OOP playground definitions...",
+      "Class loader configuration: OK"
+    ];
+
+    // Run splash loading sequence
+    function startLoadingSequence() {
+      let step = 0;
+      loadingInterval = setInterval(() => {
+        // Increment progress incrementally with variance
+        loadingProgress += Math.floor(Math.random() * 5) + 3;
+        
+        if (loadingProgress >= 100) {
+          loadingProgress = 100;
+          clearInterval(loadingInterval);
+          finishLoading();
+        }
+
+        // Apply visual updates to loader
+        loaderFillBar.style.width = `${loadingProgress}%`;
+        loaderPercent.innerText = `${loadingProgress}%`;
+
+        // Cycle console logs to represent compile progress
+        if (loadingProgress < 20) {
+          loaderStageMsg.innerText = bootLogs[0];
+        } else if (loadingProgress < 40) {
+          loaderStageMsg.innerText = bootLogs[1];
+        } else if (loadingProgress < 60) {
+          loaderStageMsg.innerText = bootLogs[2];
+        } else if (loadingProgress < 80) {
+          loaderStageMsg.innerText = bootLogs[3];
+        } else {
+          loaderStageMsg.innerText = bootLogs[4];
+        }
+
+        // Periodically cycle pre-loader dynamic learning tips
+        if (loadingProgress % 25 === 0 && loadingProgress < 90) {
+          const randTip = loadingTips[Math.floor(Math.random() * loadingTips.length)];
+          carouselTipText.innerText = randTip.text;
+        }
+
+      }, 100);
+    }
+
+    // Complete loading overlay state
+    function finishLoading() {
+      loaderStageMsg.innerText = "Syllabus compile: success!";
+      loaderPercent.innerText = "100%";
+      setTimeout(() => {
+        loadingOverlay.classList.add('fade-out');
+        mainWorkspace.style.display = 'flex';
+        initializeWorkspace();
+      }, 500);
+    }
+
+    // Explicit bypass handler
+    function skipLoadingAndLaunch() {
+      clearInterval(loadingInterval);
+      loadingOverlay.classList.add('fade-out');
+      mainWorkspace.style.display = 'flex';
+      initializeWorkspace();
+    }
+
+    // Set up course mapping structures inside the workspace
+    function initializeWorkspace() {
+      // Clear navigation lists
+      basicsGroup.innerHTML = '';
+      oopGroup.innerHTML = '';
+      advancedGroup.innerHTML = '';
+
+      // Populate Sidebar map
+      javaMasterSyllabus.forEach((topic, idx) => {
+        const li = document.createElement('li');
+        li.className = `topic-item ${idx === currentTopicIndex ? 'active' : ''}`;
+        li.id = `topic-item-${idx}`;
+        li.onclick = () => selectTopic(idx);
+
+        // Difficulty marker
+        let diffClass = 'diff-beginner';
+        if (topic.difficulty === "Intermediate") diffClass = 'diff-intermediate';
+        if (topic.difficulty === "Advanced") diffClass = 'diff-advanced';
+
+        li.innerHTML = `
+          <span>${topic.title}</span>
+          <div class="topic-meta-indicator">
+            <span class="difficulty-dot ${diffClass}"></span>
+            <span class="topic-status-check" id="check-${idx}">⚪</span>
+          </div>
+        `;
+
+        // Append to appropriate curriculum tier group
+        if (topic.categoryGroup === "basics") {
+          basicsGroup.appendChild(li);
+        } else if (topic.categoryGroup === "oop") {
+          oopGroup.appendChild(li);
+        } else {
+          advancedGroup.appendChild(li);
+        }
+      });
+
+      // Show current topic view data
+      loadTopic(currentTopicIndex);
+      updateOverallProgressTracker();
+    }
+
+    // Change currently displayed curriculum topic
+    function loadTopic(index) {
+      currentTopicIndex = index;
+      const data = javaMasterSyllabus[index];
+
+      // Highlight active sidebar elements
+      document.querySelectorAll('.topic-item').forEach(el => el.classList.remove('active'));
+      const activeEl = document.getElementById(`topic-item-${index}`);
+      if (activeEl) activeEl.classList.add('active');
+
+      // Update detail cards
+      conceptBadge.innerText = data.category;
+      difficultyText.innerText = data.difficulty;
+      conceptTitle.innerText = data.title;
+      conceptExplanation.innerText = data.explain;
+      ideFilename.innerText = data.file;
+      ideEditor.innerHTML = data.code;
+
+      // Class difficulty dot colors
+      difficultyDot.className = "difficulty-dot";
+      if (data.difficulty === "Beginner") difficultyDot.classList.add('diff-beginner');
+      if (data.difficulty === "Intermediate") difficultyDot.classList.add('diff-intermediate');
+      if (data.difficulty === "Advanced") difficultyDot.classList.add('diff-advanced');
+
+      // Initialize Topic Quiz
+      loadQuizChallenge(data);
+
+      // System compile log introduction in sandbox console
+      printConsoleLog(`[SYSTEM] Cleared terminal environment context. Loaded workspace package: ${data.file}`, "sys-info");
+    }
+
+    // Set quiz properties
+    function loadQuizChallenge(data) {
+      quizQuestion.innerText = data.question;
+      quizOptions.innerHTML = '';
+      quizFeedback.style.display = 'none';
+
+      data.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-option-btn';
+        btn.innerText = opt.text;
+        btn.onclick = () => evaluateQuizAnswer(btn, opt.correct, data);
+        quizOptions.appendChild(btn);
+      });
+    }
+
+    // Validate and score users interactive quiz results
+    function evaluateQuizAnswer(btn, isCorrect, topicData) {
+      // Lock further responses
+      const options = quizOptions.querySelectorAll('.quiz-option-btn');
+      options.forEach(b => b.disabled = true);
+
+      if (isCorrect) {
+        btn.classList.add('correct-state');
+        quizFeedback.style.backgroundColor = 'rgba(83, 145, 80, 0.15)';
+        quizFeedback.style.color = '#85EA81';
+        quizFeedback.style.border = '1px solid var(--brand-secondary)';
+        quizFeedback.innerHTML = "🎉 Correct! Awesome job parsing that concept. Earned <strong>+50 Java XP</strong>!";
+        
+        // Reward points only once per topic
+        if (!answeredTopics.has(topicData.id)) {
+          answeredTopics.add(topicData.id);
+          userXp += 50;
+          updateXpCounter();
+          
+          // Confetti celebratory burst effect!
+          triggerConfettiBlast();
+        }
+
+        // Highlight visual tick on sidebar map
+        const checkEl = document.getElementById(`check-${currentTopicIndex}`);
+        if (checkEl) {
+          checkEl.innerText = "🟢";
+          checkEl.classList.add('completed');
+        }
+
+      } else {
+        btn.classList.add('incorrect-state');
+        
+        // Reveal true answer
+        const correctOptIndex = topicData.options.findIndex(o => o.correct);
+        if (correctOptIndex !== -1) {
+          options[correctOptIndex].classList.add('correct-state');
+        }
+
+        quizFeedback.style.backgroundColor = 'rgba(248, 81, 73, 0.1)';
+        quizFeedback.style.color = '#FF7B72';
+        quizFeedback.style.border = '1px solid var(--accent-red)';
+        quizFeedback.innerHTML = "❌ Not quite right. Review the code editor block structure on the left and reset to try again.";
+      }
+      quizFeedback.style.display = 'block';
+      updateOverallProgressTracker();
+    }
+
+    // Add logging details into workspace console interface
+    function printConsoleLog(text, lineClass = "sys-input") {
+      const line = document.createElement('div');
+      line.className = `terminal-line ${lineClass}`;
+      line.innerText = text;
+      terminalConsole.appendChild(line);
+      terminalConsole.scrollTop = terminalConsole.scrollHeight;
+
+      // Fluctuating Simulated Metrics
+      heapUsage.innerText = `${Math.floor(Math.random() * 80) + 120}MB`;
+      threadCount.innerText = `${Math.floor(Math.random() * 4) + 3}`;
+    }
+
+    // Compile Simulator Executor
+    function compileAndRunCode() {
+      const topic = javaMasterSyllabus[currentTopicIndex];
+      printConsoleLog(`$ javac ${topic.file}`, "sys-input");
+      
+      setTimeout(() => {
+        printConsoleLog("[COMPILING] parsing Abstract Syntax Trees and class references...", "sys-info");
+      }, 200);
+
+      setTimeout(() => {
+        printConsoleLog(`[COMPILING] verified types. Compiled OK. Generating ${topic.file.replace('.java', '.class')}`, "sys-success");
+        printConsoleLog(`$ java ${topic.file.replace('.java', '')}`, "sys-input");
+      }, 700);
+
+      setTimeout(() => {
+        // Output result
+        const outputLines = topic.runOutput.split('\n');
+        outputLines.forEach(line => {
+          if (line.startsWith('[COMPILE') || line.includes('java ')) {
+            // Bypass re-printing instruction paths
+          } else {
+            printConsoleLog(line, "sys-output");
+          }
+        });
+      }, 1200);
+    }
+
+    // Sidebar navigation handler
+    function selectTopic(index) {
+      if (index >= 0 && index < javaMasterSyllabus.length) {
+        loadTopic(index);
+      }
+    }
+
+    // Button controls click logic
+    function navigateTopic(dir) {
+      const targetIdx = currentTopicIndex + dir;
+      if (targetIdx >= 0 && targetIdx < javaMasterSyllabus.length) {
+        loadTopic(targetIdx);
+      }
+    }
+
+    // Copy IDE contents
+    function copyCode() {
+      const rawText = ideEditor.innerText;
+      navigator.clipboard.writeText(rawText).then(() => {
+        printConsoleLog("[CLIPBOARD] Code successfully copied to clipboard system memory.", "sys-info");
+      });
+    }
+
+    // Revert code modifications back to factory state
+    function resetCode() {
+      const data = javaMasterSyllabus[currentTopicIndex];
+      ideEditor.innerHTML = data.code;
+      
+      // Reset quiz state to allow retry
+      loadQuizChallenge(data);
+      
+      printConsoleLog(`[SYSTEM] Refreshed class file state: ${data.file}`, "sys-info");
+    }
+
+    // Show theoretical design details modal or documentation info
+    function showTipDoc() {
+      const data = javaMasterSyllabus[currentTopicIndex];
+      printConsoleLog(`[CONCEPT MANUAL - ${data.title}]`, "sys-warn");
+      printConsoleLog(data.explain, "sys-output");
+    }
+
+    // Calculate dynamic XP progression rank rewards
+    function updateXpCounter() {
+      xpCounter.innerText = userXp;
+      
+      // Determine rank tier
+      if (userXp >= 400) {
+        userRankTag.innerText = "Java Architect";
+        userRankTag.style.backgroundColor = "var(--accent-purple)";
+      } else if (userXp >= 250) {
+        userRankTag.innerText = "OOP Artisan";
+        userRankTag.style.backgroundColor = "var(--accent-blue)";
+      } else if (userXp >= 100) {
+        userRankTag.innerText = "Bytecode Cadet";
+        userRankTag.style.backgroundColor = "var(--brand-primary)";
+      } else {
+        userRankTag.innerText = "Novice";
+        userRankTag.style.backgroundColor = "var(--brand-secondary)";
+      }
+    }
+
+    // Track total course curriculum completion status percentage
+    function updateOverallProgressTracker() {
+      const total = javaMasterSyllabus.length;
+      const completed = answeredTopics.size;
+      const progressPercent = Math.round((completed / total) * 100);
+
+      footerProgressFill.style.width = `${progressPercent}%`;
+      footerProgressPercent.innerText = `${progressPercent}%`;
+    }
+
+    // Confetti generator using standard DOM elements
+    function triggerConfettiBlast() {
+      for (let i = 0; i < 30; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'confetti';
+        
+        // Random placement parameters
+        dot.style.left = `${Math.random() * 100}vw`;
+        dot.style.backgroundColor = ['#F89820', '#539150', '#58A6FF', '#BC8FDB'][Math.floor(Math.random() * 4)];
+        dot.style.width = `${Math.random() * 8 + 6}px`;
+        dot.style.height = dot.style.width;
+        dot.style.animationDelay = `${Math.random() * 0.3}s`;
+
+        particleContainer.appendChild(dot);
+        
+        // Clean up memory lifecycle
+        setTimeout(() => {
+          dot.remove();
+        }, 2000);
+      }
+    }
+
+    // Start application on page layout completion
+    window.addEventListener('DOMContentLoaded', () => {
+      startLoadingSequence();
+    });
+  </script>
+</body>
+</html>

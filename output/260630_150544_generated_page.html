@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agile Workspace - Requirements, Design & Code Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .scrollbar-thin::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: rgba(241, 245, 249, 1);
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background: rgba(203, 213, 225, 1);
+            border-radius: 4px;
+        }
+        .dark .scrollbar-thin::-webkit-scrollbar-track {
+            background: rgba(30, 41, 59, 1);
+        }
+        .dark .scrollbar-thin::-webkit-scrollbar-thumb {
+            background: rgba(71, 85, 105, 1);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-50 px-6 py-3 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-3">
+            <div class="bg-brand-600 p-2 rounded-xl text-white shadow-lg shadow-brand-500/20">
+                <i data-lucide="cpu" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg leading-none flex items-center gap-2">
+                    DevSuite <span class="text-xs bg-brand-100 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 px-2 py-0.5 rounded-full font-semibold">Workspace Hub</span>
+                </h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Requirements, Design, and Code Live Synergy</p>
+            </div>
+        </div>
+
+        <!-- Right Side Controls -->
+        <div class="flex items-center gap-4">
+            <!-- Active Agents Badge List -->
+            <div class="hidden md:flex items-center gap-2 bg-slate-100 dark:bg-slate-700/50 px-3 py-1.5 rounded-lg border border-slate-200/60 dark:border-slate-600/40">
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider mr-1">Active Agents:</span>
+                <div class="flex items-center gap-1 bg-amber-500/10 text-amber-600 dark:text-amber-400 px-2 py-0.5 rounded-md text-xs font-medium border border-amber-500/20">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Requirements
+                </div>
+                <div class="flex items-center gap-1 bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 px-2 py-0.5 rounded-md text-xs font-medium border border-cyan-500/20">
+                    <i data-lucide="palette" class="w-3.5 h-3.5"></i> Designer
+                </div>
+                <div class="flex items-center gap-1 bg-brand-500/10 text-brand-600 dark:text-brand-400 px-2 py-0.5 rounded-md text-xs font-medium border border-brand-500/20">
+                    <i data-lucide="code" class="w-3.5 h-3.5"></i> Code Writer
+                </div>
+            </div>
+
+            <!-- Theme Toggle -->
+            <button id="themeToggleBtn" onclick="toggleDarkMode()" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 transition-colors">
+                <i id="themeIcon" data-lucide="moon" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 flex flex-col justify-between hidden lg:flex">
+            <div class="p-4 flex flex-col gap-1">
+                <span class="text-[10px] font-bold text-slate-400 uppercase px-3 mb-2 tracking-widest">Main Modules</span>
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="sidebar-btn active flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard Hub
+                </button>
+                <button onclick="switchTab('requirements')" id="nav-requirements" class="sidebar-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50">
+                    <i data-lucide="file-edit" class="w-5 h-5"></i> Requirements Board
+                </button>
+                <button onclick="switchTab('designer')" id="nav-designer" class="sidebar-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50">
+                    <i data-lucide="database" class="w-5 h-5"></i> DB & API Architect
+                </button>
+                <button onclick="switchTab('sandbox')" id="nav-sandbox" class="sidebar-btn flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50">
+                    <i data-lucide="terminal" class="w-5 h-5"></i> Interactive Code Playground
+                </button>
+                
+                <span class="text-[10px] font-bold text-slate-400 uppercase px-3 mt-6 mb-2 tracking-widest">Project Info</span>
+                <div class="p-3 bg-brand-50/50 dark:bg-brand-950/20 border border-brand-100 dark:border-brand-900/30 rounded-xl">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Live Workspace active</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">All configurations save locally automatically.</p>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-100 dark:border-slate-700">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold text-sm">
+                        CW
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold">Code Writer Agent</div>
+                        <div class="text-[10px] text-emerald-500 flex items-center gap-1 font-semibold">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Ready to build
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="flex-1 overflow-y-auto p-4 md:p-8 scrollbar-thin">
+            
+            <!-- Mobile Navigation Hub (Visible only on mobile) -->
+            <div class="flex lg:hidden gap-1 bg-white dark:bg-slate-800 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700 mb-6 overflow-x-auto scrollbar-none">
+                <button onclick="switchTab('dashboard')" class="mobile-nav-btn active px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap">Dashboard</button>
+                <button onclick="switchTab('requirements')" class="mobile-nav-btn px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap">Requirements</button>
+                <button onclick="switchTab('designer')" class="mobile-nav-btn px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap">DB & APIs</button>
+                <button onclick="switchTab('sandbox')" class="mobile-nav-btn px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap">Sandbox</button>
+            </div>
+
+            <!-- TAB 1: DASHBOARD -->
+            <div id="tab-dashboard" class="tab-content space-y-6">
+                <!-- Welcome Banner -->
+                <div class="relative bg-gradient-to-r from-brand-600 via-brand-700 to-indigo-800 text-white rounded-2xl p-6 md:p-8 shadow-xl overflow-hidden">
+                    <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                    <div class="relative z-10 max-w-2xl">
+                        <span class="bg-brand-500/30 text-brand-100 text-xs px-3 py-1 rounded-full font-semibold border border-brand-400/20 uppercase tracking-wider">Workspace Synergy Ready</span>
+                        <h2 class="text-2xl md:text-4xl font-extrabold mt-3 tracking-tight">The ultimate development playground for Requirements, Design & Interactive Code.</h2>
+                        <p class="text-brand-100/90 text-sm mt-3 leading-relaxed">
+                            This workspace brings the capabilities of the Requirements Agent (PRDs, Gherkin features), the Designer Agent (DB schemas, APIs), and me—the Code Writer Agent (interactive screens, live playgrounds) into one unified system. Update requirements or schemas, and watch structural prototypes sync up!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 p-5 rounded-2xl flex items-center justify-between shadow-sm">
+                        <div>
+                            <span class="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase">User Stories</span>
+                            <h3 id="stat-stories" class="text-2xl font-bold mt-1 text-slate-800 dark:text-slate-100">0</h3>
+                        </div>
+                        <div class="bg-amber-500/10 text-amber-500 p-3 rounded-xl"><i data-lucide="file-text" class="w-6 h-6"></i></div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 p-5 rounded-2xl flex items-center justify-between shadow-sm">
+                        <div>
+                            <span class="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase">Database Tables</span>
+                            <h3 id="stat-tables" class="text-2xl font-bold mt-1 text-slate-800 dark:text-slate-100">0</h3>
+                        </div>
+                        <div class="bg-cyan-500/10 text-cyan-500 p-3 rounded-xl"><i data-lucide="database" class="w-6 h-6"></i></div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 p-5 rounded-2xl flex items-center justify-between shadow-sm">
+                        <div>
+                            <span class="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase">Design Endpoints</span>
+                            <h3 id="stat-endpoints" class="text-2xl font-bold mt-1 text-slate-800 dark:text-slate-100">0</h3>
+                        </div>
+                        <div class="bg-purple-500/10 text-purple-500 p-3 rounded-xl"><i data-lucide="route" class="w-6 h-6"></i></div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 p-5 rounded-2xl flex items-center justify-between shadow-sm">
+                        <div>
+                            <span class="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase">Sandbox Components</span>
+                            <h3 class="text-2xl font-bold mt-1 text-slate-800 dark:text-slate-100">4 Core Templates</h3>
+                        </div>
+                        <div class="bg-brand-500/10 text-brand-500 p-3 rounded-xl"><i data-lucide="terminal" class="w-6 h-6"></i></div>
+                    </div>
+                </div>
+
+                <!-- Collaborative Overview Area -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Project Metrics -->
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 p-6 rounded-2xl shadow-sm lg:col-span-2">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                                    <i data-lucide="bar-chart-2" class="w-5 h-5 text-brand-500"></i> Project Completion & Health
+                                </h3>
+                                <p class="text-xs text-slate-500 mt-1">Real-time breakdown of current specs, database readiness, and Sandbox iterations.</p>
+                            </div>
+                        </div>
+                        <div class="h-64">
+                            <canvas id="projectMetricsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Sandbox Preview Widget -->
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 p-6 rounded-2xl shadow-sm flex flex-col justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 mb-2">
+                                <i data-lucide="sparkles" class="w-5 h-5 text-indigo-500"></i> Active Sandbox Preview
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Interactive workspace mockup currently loaded. Go to Sandbox tab to test fully!</p>
+                            
+                            <div class="border border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 rounded-xl p-4 flex flex-col items-center justify-center min-h-[140px]" id="dashboardSandboxWidget">
+                                <span class="text-xs text-slate-400">Loading demo component...</span>
+                            </div>
+                        </div>
+
+                        <button onclick="switchTab('sandbox')" class="w-full mt-4 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-semibold py-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 border border-indigo-500/10">
+                            Launch Code Playground <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: REQUIREMENTS BOARD -->
+            <div id="tab-requirements" class="tab-content hidden space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                            <i data-lucide="file-edit" class="text-amber-500"></i> Requirements Manager
+                        </h2>
+                        <p class="text-xs md:text-sm text-slate-500 dark:text-slate-400 mt-1">Define user stories, structure acceptance criteria (Gherkin style BDD), and map out functional details.</p>
+                    </div>
+                    <button onclick="openNewStoryModal()" class="self-start md:self-auto bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-4 py-2.5 rounded-xl transition-all shadow-md shadow-brand-500/20 flex items-center gap-1.5">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Add User Story
+                    </button>
+                </div>
+
+                <!-- Live Stories Kanban / List Container -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Column 1: Backlog -->
+                    <div class="bg-slate-100 dark:bg-slate-800/40 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-700/40 flex flex-col gap-3">
+                        <div class="flex items-center justify-between px-1">
+                            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Backlog
+                            </span>
+                            <span class="text-xs bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded-full font-bold" id="cnt-backlog">0</span>
+                        </div>
+                        <div class="flex flex-col gap-3 min-h-[300px]" id="col-backlog">
+                            <!-- JS Dynamically rendered stories -->
+                        </div>
+                    </div>
+
+                    <!-- Column 2: In Design / Dev -->
+                    <div class="bg-slate-100 dark:bg-slate-800/40 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-700/40 flex flex-col gap-3">
+                        <div class="flex items-center justify-between px-1">
+                            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> In Progress
+                            </span>
+                            <span class="text-xs bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 px-2 py-0.5 rounded-full font-bold" id="cnt-progress">0</span>
+                        </div>
+                        <div class="flex flex-col gap-3 min-h-[300px]" id="col-progress">
+                            <!-- JS Dynamically rendered stories -->
+                        </div>
+                    </div>
+
+                    <!-- Column 3: Ready / Validated -->
+                    <div class="bg-slate-100 dark:bg-slate-800/40 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-700/40 flex flex-col gap-3">
+                        <div class="flex items-center justify-between px-1">
+                            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Ready / Built
+                            </span>
+                            <span class="text-xs bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full font-bold" id="cnt-ready">0</span>
+                        </div>
+                        <div class="flex flex-col gap-3 min-h-[300px]" id="col-ready">
+                            <!-- JS Dynamically rendered stories -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: DB & API ARCHITECT -->
+            <div id="tab-designer" class="tab-content hidden space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                            <i data-lucide="database" class="text-cyan-500"></i> Database & API Architect
+                        </h2>
+                        <p class="text-xs md:text-sm text-slate-500 dark:text-slate-400 mt-1">Design relational schemas and REST APIs for validation and immediate prototyping.</p>
+                    </div>
+                </div>
+
+                <!-- Database Design & API Endpoint Workspace Split -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- DB Column Schema Builder -->
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 p-6 rounded-2xl shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 text-sm md:text-base">
+                                <i data-lucide="table" class="w-5 h-5 text-indigo-500"></i> Database Tables Schema
+                            </h3>
+                            <button onclick="openNewTableModal()" class="bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-semibold px-3 py-1.5 rounded-lg border border-indigo-500/20 flex items-center gap-1">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Table
+                            </button>
+                        </div>
+
+                        <div id="db-tables-container" class="space-y-4 max-h-[500px] overflow-y-auto scrollbar-thin pr-2">
+                            <!-- JS Generated Tables -->
+                        </div>
+                    </div>
+
+                    <!-- API Endpoints Planner -->
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 p-6 rounded-2xl shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2 text-sm md:text-base">
+                                <i data-lucide="route" class="w-5 h-5 text-purple-500"></i> API Endpoint Planner
+                            </h3>
+                            <button onclick="openNewApiModal()" class="bg-purple-500/10 hover:bg-purple-500/20 text-purple-600 dark:text-purple-400 text-xs font-semibold px-3 py-1.5 rounded-lg border border-purple-500/20 flex items-center gap-1">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add API Endpt
+                            </button>
+                        </div>
+
+                        <div id="api-endpoints-container" class="space-y-4 max-h-[500px] overflow-y-auto scrollbar-thin pr-2">
+                            <!-- JS Generated API Cards -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: INTERACTIVE PLAYGROUND -->
+            <div id="tab-sandbox" class="tab-content hidden space-y-6">
+                <div>
+                    <h2 class="text-xl md:text-2xl font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                        <i data-lucide="terminal" class="text-brand-500"></i> Code Playground & Custom Component Builder
+                    </h2>
+                    <p class="text-xs md:text-sm text-slate-500 dark:text-slate-400 mt-1">Interactively test code modules generated on the fly. Select component properties to see instant code updates!</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Configurator Panel -->
+                    <div class="lg:col-span-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 p-6 rounded-2xl shadow-sm space-y-4">
+                        <h3 class="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5 text-sm uppercase tracking-wide">
+                            <i data-lucide="sliders" class="w-4 h-4 text-brand-500"></i> Component Builder Properties
+                        </h3>
+
+                        <!-- Component Template Type -->
+                        <div class="space-y-2">
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Select UI Pattern</label>
+                            <select id="sandbox-component-type" onchange="renderSandboxPreview()" class="w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:ring-2 focus:ring-indigo-500 outline-none">
+                                <option value="analytics-card">Analytics Data Widget</option>
+                                <option value="activity-feed">Live Feed / Changelog Component</option>
+                                <option value="modal-action">Destructive/Important Modal</option>
+                                <option value="input-form">Feedback / Settings Form</option>
+                            </select>
+                        </div>
+
+                        <!-- Brand Color Choice -->
+                        <div class="space-y-2">
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400">Primary Color Theme</label>
+                            <div class="flex items-center gap-2">
+                                <button onclick="setSandboxTheme('indigo')" class="w-6 h-6 rounded-full bg-indigo-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" title="Indigo Theme"></button>
+                                <button onclick="setSandboxTheme('emerald')" class="w-6 h-6 rounded-full bg-emerald-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500" title="Emerald Theme"></button>
+                                <button onclick="setSandboxTheme('amber')" class="w-6 h-6 rounded-full bg-amber-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500" title="Amber Theme"></button>
+                                <button onclick="setSandboxTheme('red')" class="w-6 h-6 rounded-full bg-rose-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-500" title="Red Theme"></button>
+                            </div>
+                        </div>
+
+                        <!-- Configurable Title/Text -->
+                        <div class="space-y-2">
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 font-medium">Header / Component Title</label>
+                            <input type="text" id="sandbox-title" value="Active User Session Hub" onkeyup="renderSandboxPreview()" class="w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Enter component title">
+                        </div>
+
+                        <!-- Configurable Description -->
+                        <div class="space-y-2">
+                            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 font-medium">Content / Details Text</label>
+                            <textarea id="sandbox-desc" rows="3" onkeyup="renderSandboxPreview()" class="w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Enter component details text...">Monitor current sessions dynamically configured inside our designer suite model.</textarea>
+                        </div>
+
+                        <!-- Interactive Status -->
+                        <div class="flex items-center justify-between py-1 border-t border-slate-100 dark:border-slate-700/60 pt-3">
+                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Simulate Dynamic Actions?</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="sandbox-simulate-actions" checked class="sr-only peer" onchange="renderSandboxPreview()">
+                                <div class="w-9 h-5 bg-slate-200 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:width-4 after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-600"></div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Live View & Raw Code Panel -->
+                    <div class="lg:col-span-8 flex flex-col gap-6">
+                        <!-- Live Component Render Box -->
+                        <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 rounded-2xl shadow-sm overflow-hidden flex flex-col h-[340px]">
+                            <div class="bg-slate-50 dark:bg-slate-800/80 px-4 py-2.5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Live Interactive Render Preview
+                                </span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                                </div>
+                            </div>
+                            <div class="p-6 flex-1 flex items-center justify-center bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] dark:bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:16px_16px] overflow-y-auto" id="sandbox-render-area">
+                                <!-- Loaded dynamically via Javascript -->
+                            </div>
+                        </div>
+
+                        <!-- Source Code Inspector -->
+                        <div class="bg-slate-900 text-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col h-[280px]">
+                            <div class="bg-slate-800 px-4 py-2.5 border-b border-slate-700 flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-400 flex items-center gap-1.5">
+                                    <i data-lucide="code-2" class="w-4 h-4 text-brand-400"></i> Single-File Source Code Output (HTML/Tailwind CSS)
+                                </span>
+                                <button onclick="copySandboxCode()" class="bg-slate-700 hover:bg-slate-600 text-white font-semibold text-[11px] px-2.5 py-1 rounded-md transition-all flex items-center gap-1">
+                                    <i data-lucide="copy" class="w-3 h-3"></i> Copy Code
+                                </button>
+                            </div>
+                            <pre class="p-4 text-xs font-mono overflow-auto scrollbar-thin text-slate-300 flex-1"><code id="sandbox-code-block">Loading code representation...</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- MODALS SECTION -->
+
+    <!-- Add/Edit User Story Modal -->
+    <div id="storyModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden z-50 items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700/80 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                    <i data-lucide="file-plus" class="text-amber-500 w-5 h-5"></i> Define New User Story
+                </h3>
+                <button onclick="closeModal('storyModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            
+            <div class="space-y-3">
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Story Title</label>
+                    <input type="text" id="m-story-title" class="w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500" placeholder="e.g., Secure User Authentication flow">
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">User Role (As a...)</label>
+                    <input type="text" id="m-story-role" class="w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500" placeholder="e.g., Registered Customer">
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Goal (I want to...)</label>
+                    <input type="text" id="m-story-goal" class="w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500" placeholder="e.g., securely log into my workspace platform">
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Acceptance Criteria (Gherkin BDD format)</label>
+                    <textarea id="m-story-criteria" rows="4" class="w-full text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Given the user loads the dashboard&#10;When they fill the valid logins&#10;Then they should see workspace boards successfully."></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Sprint Phase</label>
+                        <select id="m-story-phase" class="w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="backlog">Backlog</option>
+                            <option value="progress">In Progress</option>
+                            <option value="ready">Ready / Built</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Story Points</label>
+                        <select id="m-story-points" class="w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="1">1 Point</option>
+                            <option value="2">2 Points</option>
+                            <option value="3" selected>3 Points</option>
+                            <option value="5">5 Points</option>
+                            <option value="8">8 Points</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                <button onclick="closeModal('storyModal')" class="bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold text-xs px-4 py-2.5 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-600">Cancel</button>
+                <button onclick="saveUserStory()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-md">Add Story to Board</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add DB Table Modal -->
+    <div id="tableModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden z-50 items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700/80 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                    <i data-lucide="database-backup" class="text-cyan-500 w-5 h-5"></i> Define Database Schema Table
+                </h3>
+                <button onclick="closeModal('tableModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div class="space-y-3">
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Table Name</label>
+                    <input type="text" id="m-table-name" class="w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500" placeholder="e.g., users or deployments">
+                </div>
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Columns definition (One column definition per line: name | type | key)</label>
+                    <textarea id="m-table-cols" rows="4" class="w-full text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500" placeholder="id | INT | PRIMARY KEY&#10;name | VARCHAR(100) | NULL&#10;email | VARCHAR(255) | UNIQUE&#10;created_at | TIMESTAMP | CURRENT_TIMESTAMP"></textarea>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                <button onclick="closeModal('tableModal')" class="bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold text-xs px-4 py-2.5 rounded-xl">Cancel</button>
+                <button onclick="saveDatabaseTable()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-md">Add Table</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add API Endpoint Modal -->
+    <div id="apiModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden z-50 items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700/80 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                    <i data-lucide="route" class="text-purple-500 w-5 h-5"></i> Define Custom API Endpoint
+                </h3>
+                <button onclick="closeModal('apiModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div class="space-y-3">
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="col-span-1 space-y-1">
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Method</label>
+                        <select id="m-api-method" class="w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="GET">GET</option>
+                            <option value="POST">POST</option>
+                            <option value="PUT">PUT</option>
+                            <option value="DELETE">DELETE</option>
+                        </select>
+                    </div>
+                    <div class="col-span-2 space-y-1">
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Endpoint Path</label>
+                        <input type="text" id="m-api-path" class="w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500" placeholder="e.g., /api/v1/auth/login">
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Short Action Description</label>
+                    <input type="text" id="m-api-desc" class="w-full text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500" placeholder="e.g., Logs in active developer/user sessions">
+                </div>
+
+                <div class="space-y-1">
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400">Simulated JSON Response payload</label>
+                    <textarea id="m-api-response" rows="4" class="w-full text-xs font-mono bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500" placeholder='{&#10;  "status": "success",&#10;  "user": { "id": 1, "username": "workspace_user" }&#10;}'></textarea>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                <button onclick="closeModal('apiModal')" class="bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-bold text-xs px-4 py-2.5 rounded-xl">Cancel</button>
+                <button onclick="saveApiEndpoint()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-md">Add Endpoint</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CORE WORKSPACE JAVASCRIPT STATE CONTROLLER -->
+    <script>
+        // Core State Management
+        let appState = {
+            stories: [],
+            tables: [],
+            endpoints: [],
+            sandboxTheme: 'indigo'
+        };
+
+        // Initialize default loaded mock data to avoid empty screens
+        const defaultStories = [
+            {
+                id: 'STORY-101',
+                title: 'User Authentication System',
+                role: 'Registered Developer',
+                goal: 'log in securely to view the architectural blueprints',
+                criteria: 'Given the user is on login view\nWhen they input correct credentials\nThen check token and redirect dashboard.',
+                phase: 'progress',
+                points: 5
+            },
+            {
+                id: 'STORY-102',
+                title: 'Live Preview Syncing Workspace',
+                role: 'Collaboration Team',
+                goal: 'experience real-time UI previews rendered inside code editor models',
+                criteria: 'Given the playground component configuration changes\nWhen properties are changed\nThen render preview matches parameters live.',
+                phase: 'ready',
+                points: 3
+            },
+            {
+                id: 'STORY-103',
+                title: 'Database Schema & Export Flow',
+                role: 'Database Engineer',
+                goal: 'architect tables schemas, define primary keys, and map dynamic values',
+                criteria: 'Given the schema database view is active\nWhen adding a model definition\nThen render corresponding schema table list.',
+                phase: 'backlog',
+                points: 8
+            }
+        ];
+
+        const defaultTables = [
+            {
+                id: 'tbl-1',
+                name: 'users',
+                columns: [
+                    { name: 'id', type: 'INT', key: 'PRIMARY KEY' },
+                    { name: 'username', type: 'VARCHAR(120)', key: 'UNIQUE' },
+                    { name: 'email', type: 'VARCHAR(255)', key: 'NOT NULL' },
+                    { name: 'created_at', type: 'TIMESTAMP', key: 'DEFAULT NOW' }
+                ]
+            },
+            {
+                id: 'tbl-2',
+                name: 'user_stories',
+                columns: [
+                    { name: 'id', type: 'VARCHAR(50)', key: 'PRIMARY KEY' },
+                    { name: 'title', type: 'VARCHAR(255)', key: 'NOT NULL' },
+                    { name: 'points', type: 'INT', key: 'DEFAULT 3' },
+                    { name: 'status', type: 'VARCHAR(50)', key: 'NOT NULL' }
+                ]
+            }
+        ];
+
+        const defaultEndpoints = [
+            {
+                id: 'api-1',
+                method: 'POST',
+                path: '/api/v1/auth/login',
+                desc: 'Issues verified system auth token to users session payload',
+                response: '{\n  "status": "success",\n  "token": "jwt_dev_token_example_xyz",\n  "expires_in": 3600\n}'
+            },
+            {
+                id: 'api-2',
+                method: 'GET',
+                path: '/api/v1/user-stories',
+                desc: 'Retrieves complete sprint kanban stories data structure',
+                response: '{\n  "total": 3,\n  "items": [\n    { "id": "STORY-101", "points": 5 }\n  ]\n}'
+            }
+        ];
+
+        // Bootstrapping the app
+        window.addEventListener('DOMContentLoaded', () => {
+            // Load state from localstorage if exists, otherwise load defaults
+            const cachedState = localStorage.getItem('cw_workspace_state');
+            if (cachedState) {
+                try {
+                    appState = JSON.parse(cachedState);
+                } catch (e) {
+                    console.error("Error reading cached state, falling back to defaults", e);
+                    appState = { stories: defaultStories, tables: defaultTables, endpoints: defaultEndpoints, sandboxTheme: 'indigo' };
+                }
+            } else {
+                appState = {
+                    stories: defaultStories,
+                    tables: defaultTables,
+                    endpoints: defaultEndpoints,
+                    sandboxTheme: 'indigo'
+                };
+            }
+
+            // Sync visual icons
+            lucide.createIcons();
+            
+            // Build Initial Components
+            renderRequirementsBoard();
+            renderDesignerBoard();
+            renderSandboxPreview();
+            updateStats();
+            initMetricsChart();
+        });
+
+        function saveState() {
+            localStorage.setItem('cw_workspace_state', JSON.stringify(appState));
+            updateStats();
+            updateChartData();
+        }
+
+        // --- THEME / DARK MODE CONTROLLER ---
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const themeIcon = document.getElementById('themeIcon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+                themeIcon.setAttribute('data-lucide', 'moon');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+                themeIcon.setAttribute('data-lucide', 'sun');
+            }
+            lucide.createIcons();
+        }
+
+        // Handle System Dark Mode preferences
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        // --- NAVIGATION TAB CONTROLLER ---
+        function switchTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+
+            // Show current active tab content
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            // Set sidebar buttons styling
+            document.querySelectorAll('.sidebar-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-50', 'dark:bg-indigo-950/40', 'text-indigo-600', 'dark:text-indigo-400');
+            });
+            const activeSidebarBtn = document.getElementById(`nav-${tabId}`);
+            if (activeSidebarBtn) {
+                activeSidebarBtn.classList.add('bg-indigo-50', 'dark:bg-indigo-950/40', 'text-indigo-600', 'dark:text-indigo-400');
+            }
+
+            // Set mobile buttons styling
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                btn.classList.remove('bg-brand-600', 'text-white');
+                btn.classList.add('text-slate-600', 'dark:text-slate-400');
+            });
+            
+            // Sync dashboard sandbox component preview if returning to tab 1
+            if(tabId === 'dashboard') {
+                syncDashboardSandboxWidget();
+            }
+        }
+
+        // --- REQUIREMENTS CONTROLLER ---
+        function renderRequirementsBoard() {
+            const cols = {
+                backlog: document.getElementById('col-backlog'),
+                progress: document.getElementById('col-progress'),
+                ready: document.getElementById('col-ready')
+            };
+
+            // Reset columns
+            Object.keys(cols).forEach(k => { if(cols[k]) cols[k].innerHTML = ''; });
+
+            // Counters
+            let counts = { backlog: 0, progress: 0, ready: 0 };
+
+            appState.stories.forEach(story => {
+                counts[story.phase]++;
+                const card = document.createElement('div');
+                card.className = "bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all space-y-3 cursor-pointer";
+                card.onclick = () => openEditStory(story.id);
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">${story.id}</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] bg-slate-100 dark:bg-slate-700/60 text-slate-500 px-2 py-0.5 rounded font-bold">${story.points} SP</span>
+                            <button onclick="event.stopPropagation(); deleteStory('${story.id}')" class="text-rose-400 hover:text-rose-600" title="Delete story">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-xs md:text-sm text-slate-800 dark:text-slate-100 leading-snug">${story.title}</h4>
+                        <div class="mt-2 text-[11px] text-slate-500 space-y-1">
+                            <div><strong>As a</strong> ${story.role}</div>
+                            <div><strong>I want to</strong> ${story.goal}</div>
+                        </div>
+                    </div>
+                    <div class="border-t border-slate-100 dark:border-slate-700/60 pt-2">
+                        <span class="text-[10px] uppercase font-bold text-indigo-500 flex items-center gap-1">
+                            <i data-lucide="check-square" class="w-3 h-3"></i> Gherkin criteria ready
+                        </span>
+                    </div>
+                `;
+                if(cols[story.phase]) {
+                    cols[story.phase].appendChild(card);
+                }
+            });
+
+            // Update column badges
+            document.getElementById('cnt-backlog').textContent = counts.backlog;
+            document.getElementById('cnt-progress').textContent = counts.progress;
+            document.getElementById('cnt-ready').textContent = counts.ready;
+
+            lucide.createIcons();
+        }
+
+        function openNewStoryModal() {
+            // Reset fields
+            document.getElementById('m-story-title').value = '';
+            document.getElementById('m-story-role').value = '';
+            document.getElementById('m-story-goal').value = '';
+            document.getElementById('m-story-criteria').value = '';
+            document.getElementById('m-story-phase').value = 'backlog';
+            document.getElementById('m-story-points').value = '3';
+            
+            document.getElementById('storyModal').classList.remove('hidden');
+            document.getElementById('storyModal').classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function saveUserStory() {
+            const title = document.getElementById('m-story-title').value.trim();
+            const role = document.getElementById('m-story-role').value.trim();
+            const goal = document.getElementById('m-story-goal').value.trim();
+            const criteria = document.getElementById('m-story-criteria').value.trim();
+            const phase = document.getElementById('m-story-phase').value;
+            const points = parseInt(document.getElementById('m-story-points').value);
+
+            if(!title || !role || !goal) {
+                alert('Please enter a Story Title, Role, and Goal!');
+                return;
+            }
+
+            const newId = `STORY-${100 + appState.stories.length + 1}`;
+            const newStory = { id: newId, title, role, goal, criteria, phase, points };
+            
+            appState.stories.push(newStory);
+            saveState();
+            renderRequirementsBoard();
+            closeModal('storyModal');
+        }
+
+        function deleteStory(storyId) {
+            if(confirm(`Are you sure you want to delete ${storyId}?`)) {
+                appState.stories = appState.stories.filter(s => s.id !== storyId);
+                saveState();
+                renderRequirementsBoard();
+            }
+        }
+
+        // --- DESIGNER ARCHITECT CONTROLLER (DB / API) ---
+        function renderDesignerBoard() {
+            const tablesContainer = document.getElementById('db-tables-container');
+            const apiContainer = document.getElementById('api-endpoints-container');
+
+            if(tablesContainer) {
+                tablesContainer.innerHTML = '';
+                appState.tables.forEach(tbl => {
+                    const tblCard = document.createElement('div');
+                    tblCard.className = "bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded-xl p-4 space-y-3 relative";
+                    
+                    let colRows = tbl.columns.map(col => `
+                        <div class="flex items-center justify-between text-xs py-1 border-b border-slate-100 dark:border-slate-800 last:border-0">
+                            <span class="font-mono font-semibold text-slate-700 dark:text-slate-300">${col.name}</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] bg-slate-200/60 dark:bg-slate-800 text-slate-500 font-mono px-1.5 py-0.5 rounded">${col.type}</span>
+                                ${col.key ? `<span class="text-[9px] bg-amber-500/10 text-amber-600 font-bold uppercase tracking-wider px-1.5 rounded">${col.key}</span>` : ''}
+                            </div>
+                        </div>
+                    `).join('');
+
+                    tblCard.innerHTML = `
+                        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+                            <span class="text-sm font-bold font-mono text-indigo-500 flex items-center gap-1.5">
+                                <i data-lucide="table-properties" class="w-4 h-4"></i> ${tbl.name}
+                            </span>
+                            <button onclick="deleteTable('${tbl.id}')" class="text-slate-400 hover:text-rose-500 transition-colors">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <div class="space-y-1">
+                            ${colRows}
+                        </div>
+                    `;
+                    tablesContainer.appendChild(tblCard);
+                });
+            }
+
+            if(apiContainer) {
+                apiContainer.innerHTML = '';
+                appState.endpoints.forEach(api => {
+                    const apiCard = document.createElement('div');
+                    apiCard.className = "bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 rounded-xl p-4 space-y-3 relative";
+                    
+                    const methodColors = {
+                        GET: "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20",
+                        POST: "bg-indigo-500/10 text-indigo-600 border border-indigo-500/20",
+                        PUT: "bg-amber-500/10 text-amber-600 border border-amber-500/20",
+                        DELETE: "bg-rose-500/10 text-rose-600 border border-rose-500/20"
+                    };
+
+                    apiCard.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${methodColors[api.method]}">${api.method}</span>
+                                <span class="text-xs font-mono font-semibold text-slate-700 dark:text-slate-300">${api.path}</span>
+                            </div>
+                            <button onclick="deleteApi('${api.id}')" class="text-slate-400 hover:text-rose-500 transition-colors">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">${api.desc}</p>
+                        <details class="text-xs">
+                            <summary class="cursor-pointer text-indigo-500 font-semibold hover:underline outline-none">Show Mock JSON Response</summary>
+                            <pre class="mt-2 bg-slate-950 text-slate-300 p-2 rounded-lg font-mono text-[10px] overflow-x-auto">${api.response}</pre>
+                        </details>
+                    `;
+                    apiContainer.appendChild(apiCard);
+                });
+            }
+
+            lucide.createIcons();
+        }
+
+        function openNewTableModal() {
+            document.getElementById('m-table-name').value = '';
+            document.getElementById('m-table-cols').value = "id | INT | PRIMARY KEY\n";
+            document.getElementById('tableModal').classList.remove('hidden');
+            document.getElementById('tableModal').classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function saveDatabaseTable() {
+            const name = document.getElementById('m-table-name').value.trim();
+            const colsText = document.getElementById('m-table-cols').value.trim();
+
+            if(!name || !colsText) {
+                alert('Table Name and columns mapping are required!');
+                return;
+            }
+
+            const lines = colsText.split('\n');
+            const columns = lines.map(line => {
+                const parts = line.split('|').map(p => p.trim());
+                return {
+                    name: parts[0] || 'column_name',
+                    type: parts[1] || 'VARCHAR(100)',
+                    key: parts[2] || ''
+                };
+            });
+
+            const newTable = {
+                id: `tbl-${Date.now()}`,
+                name,
+                columns
+            };
+
+            appState.tables.push(newTable);
+            saveState();
+            renderDesignerBoard();
+            closeModal('tableModal');
+        }
+
+        function deleteTable(tblId) {
+            if(confirm('Are you sure you want to delete this table?')) {
+                appState.tables = appState.tables.filter(t => t.id !== tblId);
+                saveState();
+                renderDesignerBoard();
+            }
+        }
+
+        function openNewApiModal() {
+            document.getElementById('m-api-method').value = 'GET';
+            document.getElementById('m-api-path').value = '';
+            document.getElementById('m-api-desc').value = '';
+            document.getElementById('m-api-response').value = '{\n  "status": "success"\n}';
+            
+            document.getElementById('apiModal').classList.remove('hidden');
+            document.getElementById('apiModal').classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function saveApiEndpoint() {
+            const method = document.getElementById('m-api-method').value;
+            const path = document.getElementById('m-api-path').value.trim();
+            const desc = document.getElementById('m-api-desc').value.trim();
+            const response = document.getElementById('m-api-response').value.trim();
+
+            if(!path || !desc) {
+                alert('Endpoint Path and Action details are required!');
+                return;
+            }
+
+            const newApi = {
+                id: `api-${Date.now()}`,
+                method,
+                path,
+                desc,
+                response
+            };
+
+            appState.endpoints.push(newApi);
+            saveState();
+            renderDesignerBoard();
+            closeModal('apiModal');
+        }
+
+        function deleteApi(apiId) {
+            if(confirm('Delete this API endpoint definition?')) {
+                appState.endpoints = appState.endpoints.filter(a => a.id !== apiId);
+                saveState();
+                renderDesignerBoard();
+            }
+        }
+
+        // --- CODE SANDBOX PLAYGROUND CONTROLLER (Interactive Code Builder) ---
+        function setSandboxTheme(color) {
+            appState.sandboxTheme = color;
+            renderSandboxPreview();
+        }
+
+        function renderSandboxPreview() {
+            const type = document.getElementById('sandbox-component-type').value;
+            const title = document.getElementById('sandbox-title').value;
+            const desc = document.getElementById('sandbox-desc').value;
+            const simActions = document.getElementById('sandbox-simulate-actions').checked;
+            
+            const themeColorMap = {
+                indigo: { bg: 'bg-indigo-600', hover: 'hover:bg-indigo-700', text: 'text-indigo-600', ring: 'focus:ring-indigo-500', bgLight: 'bg-indigo-50 dark:bg-indigo-950/20', border: 'border-indigo-500' },
+                emerald: { bg: 'bg-emerald-600', hover: 'hover:bg-emerald-700', text: 'text-emerald-600', ring: 'focus:ring-emerald-500', bgLight: 'bg-emerald-50 dark:bg-emerald-950/20', border: 'border-emerald-500' },
+                amber: { bg: 'bg-amber-600', hover: 'hover:bg-amber-700', text: 'text-amber-600', ring: 'focus:ring-amber-500', bgLight: 'bg-amber-50 dark:bg-amber-950/20', border: 'border-amber-500' },
+                red: { bg: 'bg-rose-600', hover: 'hover:bg-rose-700', text: 'text-rose-600', ring: 'focus:ring-rose-500', bgLight: 'bg-rose-50 dark:bg-rose-950/20', border: 'border-rose-500' }
+            };
+
+            const th = themeColorMap[appState.sandboxTheme] || themeColorMap['indigo'];
+            let componentHtml = "";
+            let generatedRawCode = "";
+
+            if (type === "analytics-card") {
+                componentHtml = `
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-md max-w-sm w-full transition-transform hover:scale-[1.01]">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-slate-400 uppercase">Interactive Analytics</span>
+                            <span class="w-2.5 h-2.5 rounded-full ${th.bg} animate-ping"></span>
+                        </div>
+                        <h4 class="font-bold text-lg text-slate-800 dark:text-slate-100">${title}</h4>
+                        <p class="text-xs text-slate-500 mt-1">${desc}</p>
+                        <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700 flex items-baseline justify-between">
+                            <span class="text-2xl font-extrabold text-slate-800 dark:text-slate-100">84.2%</span>
+                            <span class="text-xs font-bold text-emerald-500 flex items-center gap-0.5"><i data-lucide="trending-up" class="w-3.5 h-3.5"></i> +12%</span>
+                        </div>
+                        ${simActions ? `
+                            <button onclick="alert('Primary interactive action fired!')" class="w-full mt-4 py-2 text-xs font-bold text-white ${th.bg} ${th.hover} rounded-lg transition-colors">
+                                Refresh Metrics Stream
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            } else if (type === "activity-feed") {
+                componentHtml = `
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 shadow-md max-w-sm w-full space-y-4">
+                        <div class="border-b border-slate-100 dark:border-slate-700 pb-2">
+                            <h4 class="font-bold text-sm text-slate-800 dark:text-slate-100">${title}</h4>
+                            <p class="text-[11px] text-slate-500 mt-0.5">${desc}</p>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex gap-3 text-xs">
+                                <span class="w-2 h-2 rounded-full ${th.bg} mt-1.5 flex-shrink-0"></span>
+                                <div>
+                                    <p class="font-semibold text-slate-700 dark:text-slate-300">Sprint criteria synchronized</p>
+                                    <p class="text-[10px] text-slate-400 mt-0.5">By Requirements Agent</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-3 text-xs">
+                                <span class="w-2 h-2 rounded-full bg-slate-400 mt-1.5 flex-shrink-0"></span>
+                                <div>
+                                    <p class="font-semibold text-slate-700 dark:text-slate-300">API endpoint /users updated</p>
+                                    <p class="text-[10px] text-slate-400 mt-0.5">By DB Architect Agent</p>
+                                </div>
+                            </div>
+                        </div>
+                        ${simActions ? `
+                            <button onclick="alert('Refreshed workspace changes feed!')" class="w-full text-center text-[11px] ${th.text} font-bold hover:underline">
+                                View Full Workspace Changelog
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            } else if (type === "modal-action") {
+                componentHtml = `
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-xl max-w-sm w-full space-y-4">
+                        <div class="w-12 h-12 rounded-full ${th.bgLight} ${th.text} flex items-center justify-center">
+                            <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-base text-slate-800 dark:text-slate-100">${title}</h4>
+                            <p class="text-xs text-slate-500 mt-1">${desc}</p>
+                        </div>
+                        <div class="flex gap-2 pt-2">
+                            <button onclick="alert('Cancelled action')" class="flex-1 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 py-2 rounded-lg text-xs font-bold hover:bg-slate-200">
+                                Cancel
+                            </button>
+                            <button onclick="alert('Simulated confirmation triggers!')" class="flex-1 text-white ${th.bg} ${th.hover} py-2 rounded-lg text-xs font-bold shadow-md">
+                                Confirm Triggers
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (type === "input-form") {
+                componentHtml = `
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-md max-w-sm w-full space-y-3">
+                        <h4 class="font-bold text-sm text-slate-800 dark:text-slate-100">${title}</h4>
+                        <p class="text-[11px] text-slate-500">${desc}</p>
+                        <div class="space-y-1 mt-2">
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase">Configure Title Value</label>
+                            <input type="text" value="${title}" onkeyup="document.getElementById('sandbox-title').value = this.value; renderSandboxPreview();" class="w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-brand-500 outline-none">
+                        </div>
+                        <button onclick="alert('Configuration saved to active model state!')" class="w-full py-2 mt-2 text-xs font-bold text-white ${th.bg} ${th.hover} rounded-lg shadow-sm transition-colors">
+                            Save Workspace Params
+                        </button>
+                    </div>
+                `;
+            }
+
+            // Update DOM view
+            document.getElementById('sandbox-render-area').innerHTML = componentHtml;
+            
+            // Generate source output code block string
+            generatedRawCode = `<!-- WORKSPACE COMPONENT PREVIEW (Tailwind ready) -->
+<div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-md max-w-sm w-full">
+    <h4 class="font-bold text-base text-slate-800 dark:text-slate-100">${title}</h4>
+    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${desc}</p>
+    <!-- Configured with local Theme: ${appState.sandboxTheme} -->
+    <div class="mt-4">
+        <button class="w-full py-2 text-xs font-bold text-white ${th.bg} ${th.hover} rounded-lg transition-colors">
+            Confirm Action
+        </button>
+    </div>
+</div>`;
+            document.getElementById('sandbox-code-block').innerText = generatedRawCode;
+
+            // Reinitialize Lucide icons within newly loaded DOM tree
+            lucide.createIcons();
+            
+            // Sync with Dashboard Tab Widget
+            syncDashboardSandboxWidget();
+        }
+
+        function syncDashboardSandboxWidget() {
+            const element = document.getElementById('dashboardSandboxWidget');
+            const previewSource = document.getElementById('sandbox-render-area').innerHTML;
+            if(element && previewSource) {
+                element.innerHTML = previewSource;
+                // Re-apply icon renders
+                lucide.createIcons();
+            }
+        }
+
+        function copySandboxCode() {
+            const code = document.getElementById('sandbox-code-block').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                alert("Successfully copied component's source code to your clipboard!");
+            });
+        }
+
+        // --- GLOBAL SYSTEM UTILS ---
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+            document.getElementById(modalId).classList.remove('flex');
+        }
+
+        function updateStats() {
+            document.getElementById('stat-stories').textContent = appState.stories.length;
+            document.getElementById('stat-tables').textContent = appState.tables.length;
+            document.getElementById('stat-endpoints').textContent = appState.endpoints.length;
+        }
+
+        // --- CHART JS CONTROLLERS ---
+        let metricsChartInstance = null;
+        function initMetricsChart() {
+            const ctx = document.getElementById('projectMetricsChart');
+            if(!ctx) return;
+
+            metricsChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: getChartDataStructure(),
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(200, 200, 200, 0.1)' },
+                            ticks: { font: { size: 10 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function getChartDataStructure() {
+            // Group stories by stage for live visual graphing
+            let counts = { backlog: 0, progress: 0, ready: 0 };
+            appState.stories.forEach(s => { counts[s.phase]++; });
+
+            return {
+                labels: ['Backlog Stories', 'In Dev/Progress', 'Built & Ready', 'Database Tables', 'API Endpoints'],
+                datasets: [{
+                    label: 'Entities Active',
+                    data: [counts.backlog, counts.progress, counts.ready, appState.tables.length, appState.endpoints.length],
+                    backgroundColor: [
+                        'rgba(148, 163, 184, 0.75)', // Backlog
+                        'rgba(99, 102, 241, 0.85)',  // In progress
+                        'rgba(16, 185, 129, 0.85)',  // Ready
+                        'rgba(6, 182, 212, 0.85)',   // Tables
+                        'rgba(168, 85, 247, 0.85)'   // APIs
+                    ],
+                    borderRadius: 8,
+                    borderWidth: 0
+                }]
+            };
+        }
+
+        function updateChartData() {
+            if(metricsChartInstance) {
+                metricsChartInstance.data = getChartDataStructure();
+                metricsChartInstance.update();
+            }
+        }
+    </script>
+</body>
+</html>
